@@ -1,0 +1,958 @@
+
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BookVault — Personalized Storybooks</title>
+  <meta name="description" content="Personalized children's storybooks and keepsake editions, made to order and delivered in Karachi." />
+  <!-- Google Fonts: Fraunces (Display Serif) & Plus Jakarta Sans (Body) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,700;1,9..144,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            cream: '#FAF8F1',
+            creamSoft: '#F0F1E7',
+            navy: '#24332A',
+            coral: '#945439',
+            coralDark: '#79412B',
+            sage: '#395945',
+            sageLight: '#E9EDE3',
+            borderWarm: '#DEDFD3'
+          },
+          fontFamily: {
+            serif: ['Fraunces', 'Georgia', 'serif'],
+            sans: ['Plus Jakarta Sans', 'system-ui', 'sans-serif']
+          },
+          boxShadow: {
+            soft: '0 14px 36px rgba(26, 34, 56, 0.08)',
+            book: '12px 18px 36px -8px rgba(26, 34, 56, 0.28)'
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #FAF8F1;
+      color: #24332A;
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+    }
+    .faq-content {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.3s ease, opacity 0.25s ease;
+      opacity: 0;
+    }
+    .faq-item.open .faq-content {
+      max-height: 220px;
+      opacity: 1;
+    }
+    .faq-item.open .faq-plus {
+      transform: rotate(45deg);
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .toast-in {
+      animation: fadeUp 0.25s ease-out forwards;
+    }
+  </style>
+  <link rel="stylesheet" href="storefront.css" />
+</head>
+<body id="top" class="antialiased selection:bg-coral/20 selection:text-navy">
+
+  <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" class="absolute" aria-hidden="true">
+    <symbol id="icon-book" viewBox="0 0 24 24"><path d="M12 6v14M3 5c4-1 6-1 9 1 3-2 5-2 9-1v13c-4-1-6-1-9 2-3-3-5-3-9-2Z"/><path d="M6 9c1-.3 2-.2 3 .2m-3 3c1-.3 2-.2 3 .2m6-3.2c1-.4 2-.5 3-.2m-3 3.2c1-.4 2-.5 3-.2"/></symbol>
+    <symbol id="icon-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.3"/><path d="m15.3 15.3 4.5 4.5"/></symbol>
+    <symbol id="icon-bag" viewBox="0 0 24 24"><path d="M4.8 8h14.4l1 13H3.8ZM8.5 10V6a3.5 3.5 0 0 1 7 0v4"/></symbol>
+    <symbol id="icon-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+    <symbol id="icon-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="icon-arrow" viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6"/></symbol>
+    <symbol id="icon-sparkle" viewBox="0 0 24 24"><path d="M12 2c1 6 4 9 10 10-6 1-9 4-10 10C11 16 8 13 2 12 8 11 11 8 12 2Z"/></symbol>
+    <symbol id="icon-proof" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="m8 12 2.5 2.5L16 9"/></symbol>
+    <symbol id="icon-truck" viewBox="0 0 24 24"><path d="M2.5 5h12v12H2.5zm12 4h4l3 4v4h-7m-12-4H7"/><circle cx="7" cy="18" r="2" fill="var(--truck-fill, #f0f1e7)"/><circle cx="17.5" cy="18" r="2" fill="var(--truck-fill, #f0f1e7)"/></symbol>
+    <symbol id="icon-gift" viewBox="0 0 24 24"><path d="M4 11h16v10H4zM3 7h18v4H3zm9 0v14m0-14C5 8 5 1 9 3c1 .5 2 2 3 4Zm0 0c7 1 7-6 3-4-1 .5-2 2-3 4Z"/></symbol>
+  </svg>
+  <div class="store-announcement">
+    <svg class="store-icon" aria-hidden="true"><use href="#icon-sparkle"/></svg>
+    Personalized storybooks · Delivered across Karachi
+  </div>
+
+  <header class="store-header">
+    <div class="store-width store-header-inner">
+      <button id="mobile-menu-btn" type="button" class="store-icon-btn mobile-menu-trigger" aria-label="Menu" aria-controls="mobile-nav" aria-expanded="false"><svg class="store-icon" aria-hidden="true"><use href="#icon-menu"/></svg></button>
+      <a href="#top" class="store-logo" aria-label="BookVault home"><svg class="store-icon" aria-hidden="true"><use href="#icon-book"/></svg><span>bookvault<span>.</span></span></a>
+      <nav class="store-nav" aria-label="Main navigation">
+        <a href="#top" aria-current="page">Home</a>
+        <a href="#stories" data-show-all>Shop books</a>
+        <a href="#customizer">Personalize</a>
+        <a href="#pricing">Gift editions</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+      <div class="store-actions">
+        <button id="open-search-btn" type="button" class="store-icon-btn" aria-label="Search books" aria-haspopup="dialog"><svg class="store-icon" aria-hidden="true"><use href="#icon-search"/></svg></button>
+        <button id="open-cart-btn" type="button" class="store-icon-btn" aria-label="Open cart, 0 items" aria-controls="cart-drawer" aria-expanded="false"><svg class="store-icon" aria-hidden="true"><use href="#icon-bag"/></svg><span id="cart-badge" class="store-cart-count" aria-hidden="true">0</span></button>
+      </div>
+    </div>
+    <nav id="mobile-nav" class="store-width mobile-nav" aria-label="Mobile navigation" hidden>
+      <a href="#top">Home</a>
+      <a href="#stories" data-show-all>Shop books</a>
+      <a href="#customizer">Personalize</a>
+      <a href="#pricing">Gift editions</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+  </header>
+
+  <dialog id="store-search" class="store-search" aria-labelledby="search-title">
+    <div class="search-heading"><h2 id="search-title">Search our stories</h2><button id="close-search-btn" type="button" class="store-icon-btn" aria-label="Close search"><svg class="store-icon" aria-hidden="true"><use href="#icon-close"/></svg></button></div>
+    <form id="store-search-form" role="search">
+      <div class="search-fields"><label for="store-search-input" class="sr-only">Search by title, theme, or age</label><input id="store-search-input" type="search" placeholder="Try ‘adventure’ or ‘bedtime’" autofocus /><button type="submit" class="store-button">Search</button></div>
+      <p>Search by book title, theme, or reading age.</p>
+    </form>
+  </dialog>
+
+  <main>
+    <section class="store-hero" aria-labelledby="hero-title">
+      <div class="store-width store-hero-inner">
+        <div class="hero-copy">
+          <p class="store-eyebrow">Made for little readers</p>
+          <h1 id="hero-title">A story with <em>their name on&nbsp;it.</em></h1>
+          <p class="hero-description">Put your child at the heart of a beautifully illustrated adventure. Choose their story, make it theirs, and bring it home as a keepsake.</p>
+          <div class="hero-actions">
+            <a href="#stories" class="store-button store-button-light" data-show-all>Shop storybooks <svg class="store-icon" aria-hidden="true"><use href="#icon-arrow"/></svg></a>
+            <a href="#customizer" class="store-button store-button-ghost">Create a book</a>
+          </div>
+        </div>
+        <div class="hero-art" aria-hidden="true">
+          <div class="hero-stage">
+            <svg class="hero-halo" viewBox="0 0 500 390" fill="none">
+              <ellipse cx="246" cy="193" rx="225" ry="147" stroke="currentColor" stroke-opacity=".43" transform="rotate(-23 246 193)"/>
+              <ellipse cx="246" cy="193" rx="240" ry="166" stroke="currentColor" stroke-opacity=".27" stroke-dasharray="1 6" transform="rotate(-23 246 193)"/>
+              <path d="M66 53v26m-13-13h26m356 240v32m-16-16h32M421 63v16m-8-8h16M59 306v16m-8-8h16" stroke="currentColor" stroke-opacity=".8"/>
+              <path d="M401 120a23 23 0 1 1 27-33 21 21 0 0 0-27 33Z" fill="currentColor" fill-opacity=".78"/>
+              <g fill="currentColor" fill-opacity=".8"><circle cx="98" cy="137" r="2"/><circle cx="468" cy="165" r="2.2"/><circle cx="52" cy="240" r="2.6"/><circle cx="152" cy="56" r="1.6"/><circle cx="376" cy="361" r="2.1"/></g>
+            </svg>
+            <div class="book-cover hero-cover-secondary" data-story="clouds"><span class="book-imprint">A story for Sara</span><span class="book-cover-title">The Cloud Kingdom</span><svg class="book-illustration"><use href="book-art.svg#clouds"/></svg><span class="book-edition">A BookVault story</span></div>
+            <div class="book-cover hero-cover-main" data-story="compass"><span class="book-imprint">A story for Zayan</span><span class="book-cover-title">The Starlight Compass</span><svg class="book-illustration"><use href="book-art.svg#compass"/></svg><span class="book-edition">A BookVault story</span></div>
+            <span class="hero-art-caption">The storybook collection</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="store-benefits">
+      <div class="store-width store-benefit-grid">
+        <div><svg class="store-icon" aria-hidden="true"><use href="#icon-book"/></svg> Made for your child</div>
+        <div><svg class="store-icon" aria-hidden="true"><use href="#icon-proof"/></svg> Preview before printing</div>
+        <div><svg class="store-icon" aria-hidden="true"><use href="#icon-truck"/></svg> Karachi doorstep delivery</div>
+      </div>
+    </div>
+
+    <section id="stories" class="store-collection" aria-labelledby="collection-title">
+      <div class="store-width">
+        <div class="collection-heading">
+          <div>
+            <p class="store-eyebrow">The collection</p>
+            <h2 id="collection-title" tabindex="-1">Find their next adventure</h2>
+            <p>Choose a story to make their own.</p>
+          </div>
+          <div id="filter-chips" class="collection-filters" role="group" aria-label="Filter books by age">
+            <button type="button" data-filter="all" aria-pressed="true">All books</button>
+            <button type="button" data-filter="2-4" aria-pressed="false">Ages 2–4</button>
+            <button type="button" data-filter="5-7" aria-pressed="false">Ages 5–7</button>
+            <button type="button" data-filter="8-10" aria-pressed="false">Ages 8–10</button>
+            <button type="button" data-filter="family" aria-pressed="false">Family</button>
+          </div>
+        </div>
+        <div class="collection-results"><span id="story-results" role="status"></span><button id="clear-story-search" type="button" hidden>Clear search</button></div>
+        <div id="story-grid" class="story-grid"></div>
+      </div>
+    </section>
+
+    <section class="story-feature py-14">
+      <div class="max-w-4xl mx-auto px-4 text-center space-y-4">
+        <h2 class="font-serif text-3xl sm:text-4xl font-bold">Discover the Magic of Personalized Books!</h2>
+        <p class="text-cream/80 text-sm sm:text-base max-w-2xl mx-auto">
+          Make story time magical with BookVault’s customized storybooks. Create lasting memories with tales that feature your child’s name, family, and character illustrations.
+        </p>
+        <div class="pt-2">
+          <a href="#customizer" class="store-button store-button-light">Personalize a story <svg class="store-icon" aria-hidden="true"><use href="#icon-arrow"/></svg></a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== 4C. BROWSE BY CATEGORY (Ten Tales Style) ===================== -->
+    <section id="categories" class="py-14 bg-cream border-b border-borderWarm">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <a href="#stories" data-show-all class="group bg-white rounded-2xl p-7 border border-borderWarm hover:border-coral transition-all flex flex-col justify-between">
+            <div>
+              <svg class="store-icon" aria-hidden="true"><use href="#icon-book"/></svg>
+              <h3 class="font-serif text-2xl font-bold text-navy">All storybooks</h3>
+              <p class="text-sm text-navy/70 mt-1">Browse every story, from quiet bedtime reads to big adventures.</p>
+            </div>
+            <span class="mt-5 text-xs font-bold uppercase tracking-wider text-coral group-hover:translate-x-1 transition-transform inline-block">Browse stories &rarr;</span>
+          </a>
+          <a href="#stories" class="group bg-white rounded-2xl p-7 border border-borderWarm hover:border-coral transition-all shadow-xs flex flex-col justify-between">
+            <div>
+              <svg class="store-icon" aria-hidden="true"><use href="#icon-sparkle"/></svg>
+              <h3 class="font-serif text-2xl font-bold text-navy">Books by Age</h3>
+              <p class="text-sm text-navy/70 mt-1">Find a story for early readers, growing readers, or the whole family.</p>
+            </div>
+            <span class="mt-5 text-xs font-bold uppercase tracking-wider text-coral group-hover:translate-x-1 transition-transform inline-block">Shop by Age &rarr;</span>
+          </a>
+          <a href="#pricing" class="group bg-white rounded-2xl p-7 border border-borderWarm hover:border-coral transition-all shadow-xs flex flex-col justify-between">
+            <div>
+              <svg class="store-icon" aria-hidden="true"><use href="#icon-gift"/></svg>
+              <h3 class="font-serif text-2xl font-bold text-navy">Gift Boxes &amp; Editions</h3>
+              <p class="text-sm text-navy/70 mt-1">Mini, Standard, and Collector’s Gift Box editions ready for birthdays &amp; Eid.</p>
+            </div>
+            <span class="mt-5 text-xs font-bold uppercase tracking-wider text-coral group-hover:translate-x-1 transition-transform inline-block">Explore Editions &rarr;</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== 5. INTERACTIVE BOOK CUSTOMIZER ===================== -->
+    <section id="customizer" class="py-16 sm:py-24">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center max-w-2xl mx-auto mb-12">
+          <p class="text-xs font-bold uppercase tracking-[0.2em] text-coral mb-2">Live Studio</p>
+          <h2 id="customizer-title" tabindex="-1" class="font-serif text-3xl sm:text-4xl font-bold text-navy">Make the story theirs</h2>
+          <p class="text-navy/70 mt-2 text-sm sm:text-base">Watch your child’s cover update in real time as you personalize every detail.</p>
+        </div>
+
+        <div class="bg-white p-5 sm:p-10 border border-borderWarm grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+          <!-- Form -->
+          <form id="builder-form" class="lg:col-span-7 space-y-5">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="child-name" class="block text-xs font-bold uppercase tracking-wider text-navy/70 mb-1.5">Child’s Name *</label>
+                <input id="child-name" type="text" required maxlength="22" value="Zayan" placeholder="e.g., Zayan" class="w-full px-4 py-3 rounded-xl bg-cream border border-borderWarm focus:outline-none focus:border-coral text-navy font-medium" />
+              </div>
+              <div>
+                <label for="age-group" class="block text-xs font-bold uppercase tracking-wider text-navy/70 mb-1.5">Age Group</label>
+                <select id="age-group" class="w-full px-4 py-3 rounded-xl bg-cream border border-borderWarm focus:outline-none focus:border-coral text-navy font-medium">
+                  <option value="2–4 years">2–4 years (Early Reads)</option>
+                  <option value="5–7 years">5–7 years (Beginners)</option>
+                  <option value="8–10 years" selected>8–10 years (Middle Readers)</option>
+                  <option value="11–12 years">11–12 years (Preteens)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="story-theme" class="block text-xs font-bold uppercase tracking-wider text-navy/70 mb-1.5">Story Title / Theme</label>
+                <select id="story-theme" class="w-full px-4 py-3 rounded-xl bg-cream border border-borderWarm focus:outline-none focus:border-coral text-navy font-medium">
+                  <!-- Populated via JS -->
+                </select>
+                <div id="custom-theme-wrap" class="hidden mt-3">
+                  <label for="custom-theme-input" class="block text-xs font-bold uppercase tracking-wider text-navy/70 mb-1.5">Your Custom Story Title / Category</label>
+                  <input id="custom-theme-input" type="text" maxlength="40" placeholder="e.g., Haunted Castle, Space Adventure..." class="w-full px-4 py-2.5 rounded-xl bg-cream border border-borderWarm focus:outline-none focus:border-coral text-navy text-sm font-medium" />
+                </div>
+              </div>
+              <div>
+                <label for="edition-select" class="block text-xs font-bold uppercase tracking-wider text-navy/70 mb-1.5">Edition &amp; Price</label>
+                <select id="edition-select" class="w-full px-4 py-3 rounded-xl bg-cream border border-borderWarm focus:outline-none focus:border-coral text-navy font-medium">
+                  <option value="mini">Mini Edition (12–16p) — PKR 1,450</option>
+                  <option value="standard" selected>Standard Edition (20–24p) — PKR 1,999</option>
+                  <option value="collector">Collector's Gift Box (40+p) — PKR 5,499</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label for="family-cast" class="block text-xs font-bold uppercase tracking-wider text-navy/70 mb-1.5">Family Members to Include</label>
+              <input id="family-cast" type="text" value="Mama, Baba &amp; little sister Sara" placeholder="e.g., Mama, Baba, little sister Sara" class="w-full px-4 py-3 rounded-xl bg-cream border border-borderWarm focus:outline-none focus:border-coral text-navy text-sm" />
+            </div>
+
+            <div>
+              <label for="dedication" class="block text-xs font-bold uppercase tracking-wider text-navy/70 mb-1.5">Opening Page Dedication</label>
+              <textarea id="dedication" rows="2" maxlength="120" placeholder="Write a message for the first page..." class="w-full px-4 py-3 rounded-xl bg-cream border border-borderWarm focus:outline-none focus:border-coral text-navy text-sm resize-none">May every page remind you how brave, curious, and kind you are.</textarea>
+            </div>
+
+            <button type="submit" class="w-full py-4 rounded-full bg-coral hover:bg-coralDark text-white font-semibold text-base transition-all shadow-md flex items-center justify-center gap-2">
+              <span>Add Customized Book to Cart</span>
+              <span id="builder-price-pill" class="px-2.5 py-0.5 rounded-full bg-white/20 text-xs font-bold">PKR 1,999</span>
+            </button>
+          </form>
+
+          <!-- Live Cover Preview -->
+          <div class="lg:col-span-5 bg-creamSoft p-4 sm:p-8 flex flex-col items-center min-w-0">
+            <div id="preview-cover" class="book-cover builder-cover" data-story="compass">
+              <p id="preview-meta" class="book-imprint">8–10 years &middot; Standard</p>
+              <h3 id="preview-title" class="book-cover-title">Zayan &amp; The Starlight Compass</h3>
+              <svg class="book-illustration" aria-hidden="true"><use id="preview-art" href="book-art.svg#compass"/></svg>
+              <p class="book-edition">A BookVault story</p>
+            </div>
+            <div class="builder-copy">
+              <p id="preview-family" class="text-xs italic font-serif">Featuring: Mama, Baba &amp; little sister Sara</p>
+              <p id="preview-dedication" class="text-xs mt-1">“May every page remind you how brave, curious, and kind you are.”</p>
+            </div>
+            <div class="w-full flex items-center justify-between text-sm font-bold text-navy border-t border-borderWarm pt-3">
+              <span>Selected Edition Total</span>
+              <span id="preview-price" class="text-coral">PKR 1,999</span>
+            </div>
+            <p class="text-[11px] text-navy/60 mt-1.5 text-center">Full digital spread proof emailed for approval within 24 hours before print.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== 6. 3-COLUMN PRICING CARDS ===================== -->
+    <section id="pricing" class="py-16 sm:py-20 bg-white border-y border-borderWarm">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center max-w-2xl mx-auto mb-12">
+          <p class="text-xs font-bold uppercase tracking-[0.2em] text-coral mb-2">Transparent Editions</p>
+          <h2 class="font-serif text-3xl sm:text-4xl font-bold text-navy">Choose Your Keepsake</h2>
+          <p class="text-navy/70 mt-2 text-sm sm:text-base">Flat PKR 300 Karachi delivery applies at checkout. Every order includes digital preview approval.</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-7 items-stretch">
+          <!-- Mini -->
+          <div class="edition-card bg-cream p-8 border border-borderWarm flex flex-col justify-between">
+            <div>
+              <h3 class="font-serif text-2xl font-bold text-navy">Mini Edition</h3>
+              <p class="text-sm text-navy/65 mt-1">12–16 Pages &middot; Lightweight gift read</p>
+              <p class="font-serif text-4xl font-bold text-navy mt-5">PKR 1,450</p>
+              <ul class="mt-6 space-y-2.5 text-sm text-navy/80">
+                <li class="flex gap-2"><span class="text-sage font-bold">✓</span> Custom child character &amp; cover</li>
+                <li class="flex gap-2"><span class="text-sage font-bold">✓</span> Silk matte interior pages</li>
+                <li class="flex gap-2"><span class="text-sage font-bold">✓</span> Free digital proof before print</li>
+              </ul>
+            </div>
+            <button type="button" onclick="selectEditionAndScroll('mini')" class="mt-8 w-full py-3 rounded-full border-2 border-navy text-navy font-semibold text-sm hover:bg-navy hover:text-cream transition-colors">
+              Select Mini
+            </button>
+          </div>
+
+          <!-- Standard -->
+          <div class="edition-card relative bg-navy text-cream p-8 flex flex-col justify-between">
+            <span class="absolute -top-3.5 left-1/2 -translate-x-1/2 px-4 py-1 rounded-full bg-coral text-white text-[11px] font-bold uppercase tracking-wider">Most Popular</span>
+            <div>
+              <h3 class="font-serif text-2xl font-bold">Standard Edition</h3>
+              <p class="text-sm text-cream/70 mt-1">20–24 Pages &middot; Complete story arc</p>
+              <p class="font-serif text-4xl font-bold mt-5">PKR 1,999</p>
+              <ul class="mt-6 space-y-2.5 text-sm text-cream/90">
+                <li class="flex gap-2"><span class="text-coral font-bold">✓</span> Full family cast &amp; dedication page</li>
+                <li class="flex gap-2"><span class="text-coral font-bold">✓</span> Archival matte hardcover finish</li>
+                <li class="flex gap-2"><span class="text-coral font-bold">✓</span> Free revision on digital proof</li>
+              </ul>
+            </div>
+            <button type="button" onclick="selectEditionAndScroll('standard')" class="mt-8 w-full py-3 rounded-full bg-coral hover:bg-coralDark text-white font-semibold text-sm transition-colors shadow-md">
+              Select Standard
+            </button>
+          </div>
+
+          <!-- Collector's -->
+          <div class="edition-card bg-cream p-8 border border-borderWarm flex flex-col justify-between">
+            <div>
+              <h3 class="font-serif text-2xl font-bold text-navy">Collector’s Gift Box</h3>
+              <p class="text-sm text-navy/65 mt-1">40+ Pages &middot; Heirloom keepsake</p>
+              <p class="font-serif text-4xl font-bold text-navy mt-5">PKR 5,499</p>
+              <ul class="mt-6 space-y-2.5 text-sm text-navy/80">
+                <li class="flex gap-2"><span class="text-sage font-bold">✓</span> Extended illustrated narrative</li>
+                <li class="flex gap-2"><span class="text-sage font-bold">✓</span> Rigid keepsake gift box</li>
+    <!-- ===================== 7. KARACHI PARENT REVIEWS (Ten Tales Summary Block) ===================== -->
+    <section id="reviews" class="py-16 sm:py-20">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="bg-white rounded-3xl p-7 sm:p-10 border border-borderWarm shadow-soft mb-10 flex flex-col md:flex-row items-center justify-between gap-6">
+          <div class="text-center md:text-left">
+            <h2 class="font-serif text-3xl font-bold text-navy">Customer Reviews</h2>
+            <div class="flex items-center justify-center md:justify-start gap-2 mt-2">
+              <span class="text-amber-500 text-lg tracking-wider">★★★★★</span>
+              <span class="text-sm font-semibold text-navy">4.9 out of 5</span>
+              <span class="text-xs text-navy/60">(Based on 55+ parent responses)</span>
+            </div>
+          </div>
+          <div class="w-full md:w-72 space-y-1.5 text-xs font-medium text-navy/75">
+            <div class="flex items-center gap-2"><span>5★</span><div class="flex-1 h-2 rounded-full bg-cream overflow-hidden"><div class="h-full bg-amber-400 w-[94%]"></div></div><span>94%</span></div>
+            <div class="flex items-center gap-2"><span>4★</span><div class="flex-1 h-2 rounded-full bg-cream overflow-hidden"><div class="h-full bg-amber-400 w-[6%]"></div></div><span>6%</span></div>
+            <div class="flex items-center gap-2"><span>3★</span><div class="flex-1 h-2 rounded-full bg-cream overflow-hidden"><div class="h-full bg-amber-400 w-[0%]"></div></div><span>0%</span></div>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div class="bg-white rounded-3xl p-7 border border-borderWarm shadow-soft">
+            <div class="text-amber-500 text-sm tracking-wider mb-3">★★★★★</div>
+            <p class="text-sm text-navy/80 leading-relaxed">“The digital proof let us tweak our son’s hairstyle before printing. He carried the book to school for three days straight.”</p>
+            <p class="font-bold text-navy text-sm mt-5">Ayesha M.</p>
+            <p class="text-xs text-navy/55">DHA Phase 6, Karachi</p>
+          </div>
+          <div class="bg-white rounded-3xl p-7 border border-borderWarm shadow-soft">
+            <div class="text-amber-500 text-sm tracking-wider mb-3">★★★★★</div>
+            <p class="text-sm text-navy/80 leading-relaxed">“Clean checkout, crisp colors, and the dedication page made it the easiest birthday gift we ordered all year.”</p>
+            <p class="font-bold text-navy text-sm mt-5">Bilal K.</p>
+            <p class="text-xs text-navy/55">Clifton, Karachi</p>
+          </div>
+          <div class="bg-white rounded-3xl p-7 border border-borderWarm shadow-soft">
+            <div class="text-amber-500 text-sm tracking-wider mb-3">★★★★★</div>
+            <p class="text-sm text-navy/80 leading-relaxed">“Great balance of price and print quality—especially for bedtime stories featuring both of our kids’ names.”</p>
+            <p class="font-bold text-navy text-sm mt-5">Sana R.</p>
+            <p class="text-xs text-navy/55">North Nazimabad, Karachi</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== 8. EXPANDABLE FAQ ACCORDION ===================== -->
+    <section id="faq" class="py-16 sm:py-20 bg-white border-t border-borderWarm">
+      <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center mb-10">
+          <p class="text-xs font-bold uppercase tracking-[0.2em] text-coral mb-2">Support</p>
+          <h2 class="font-serif text-3xl sm:text-4xl font-bold text-navy">Frequently Asked Questions</h2>
+        </div>
+
+        <div class="space-y-3">
+          <div class="faq-item open rounded-2xl border border-borderWarm bg-cream overflow-hidden">
+            <button type="button" class="faq-toggle w-full px-6 py-4 text-left flex items-center justify-between gap-4 font-semibold text-navy text-sm sm:text-base">
+              <span>Do I approve the book before it is printed?</span>
+              <span class="faq-plus text-xl text-coral transition-transform duration-200">+</span>
+            </button>
+            <div class="faq-content px-6">
+              <p class="pb-4 text-sm text-navy/70 leading-relaxed">Yes. Within 24 hours of placing your order, we email a complete digital preview so you can confirm names, cast details, and spelling before we send it to print.</p>
+            </div>
+          </div>
+
+          <div class="faq-item rounded-2xl border border-borderWarm bg-cream overflow-hidden">
+            <button type="button" class="faq-toggle w-full px-6 py-4 text-left flex items-center justify-between gap-4 font-semibold text-navy text-sm sm:text-base">
+              <span>What are the shipping charges and delivery timelines in Karachi?</span>
+              <span class="faq-plus text-xl text-coral transition-transform duration-200">+</span>
+            </button>
+            <div class="faq-content px-6">
+              <p class="pb-4 text-sm text-navy/70 leading-relaxed">We charge a flat PKR 300 shipping fee across Karachi (DHA, Clifton, PECHS, Gulshan-e-Iqbal / Johar, North Nazimabad, Liaquatabad, and nearby areas), with typical delivery in 5–7 working days after proof approval.</p>
+            </div>
+          </div>
+
+          <div class="faq-item rounded-2xl border border-borderWarm bg-cream overflow-hidden">
+            <button type="button" class="faq-toggle w-full px-6 py-4 text-left flex items-center justify-between gap-4 font-semibold text-navy text-sm sm:text-base">
+              <span>Which payment methods are supported?</span>
+              <span class="faq-plus text-xl text-coral transition-transform duration-200">+</span>
+            </button>
+            <div class="faq-content px-6">
+              <p class="pb-4 text-sm text-navy/70 leading-relaxed">You can choose Cash on Delivery (COD) or Bank Transfer / JazzCash / Easypaisa instructions shown on your order confirmation screen.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===================== 9. CLEAN STARTUP FOOTER ===================== -->
+  <footer class="store-footer bg-creamSoft border-t border-borderWarm pt-14 pb-10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <!-- Mailing List Strip (Ten Tales Style) -->
+      <div class="bg-white rounded-2xl p-6 sm:p-8 border border-borderWarm mb-12 flex flex-col md:flex-row items-center justify-between gap-4">
+        <div>
+          <h3 class="font-serif text-xl font-bold text-navy">Get New Story Releases &amp; Updates</h3>
+          <p class="text-xs sm:text-sm text-navy/70">Join our mailing list for new themes, activity sheets, and seasonal gift offers.</p>
+        </div>
+        <form onsubmit="event.preventDefault(); showToast('Subscribed to BookVault updates!'); this.reset();" class="flex w-full md:w-auto gap-2">
+          <input type="email" required aria-label="Your email address" placeholder="Your email address" class="min-w-0 flex-1 md:w-64 px-4 py-2.5 bg-cream border border-borderWarm text-sm focus:outline-none focus:border-coral" />
+          <button type="submit" class="px-6 py-2.5 rounded-full bg-navy hover:bg-coral text-white text-sm font-semibold transition-colors">Subscribe</button>
+        </form>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-10 pb-10 border-b border-borderWarm">
+        <div class="md:col-span-5 space-y-3">
+          <a href="#top" class="store-logo" aria-label="BookVault home"><svg class="store-icon" aria-hidden="true"><use href="#icon-book"/></svg><span>bookvault<span>.</span></span></a>
+          <p class="text-sm text-navy/70 max-w-sm">Making every child the hero of their own story with custom keepsake editions crafted for Karachi families.</p>
+        </div>
+        <div class="md:col-span-3 space-y-2.5 text-sm">
+          <p class="font-bold text-navy">Storefront</p>
+          <a href="#stories" class="block text-navy/70 hover:text-coral transition-colors">Story Collection</a>
+          <a href="#customizer" class="block text-navy/70 hover:text-coral transition-colors">Book Customizer</a>
+          <a href="#pricing" class="block text-navy/70 hover:text-coral transition-colors">Pricing Editions</a>
+        </div>
+        <div class="md:col-span-4 space-y-2.5 text-sm">
+          <p class="font-bold text-navy">Support</p>
+          <a href="#faq" class="block text-navy/70 hover:text-coral transition-colors">Shipping &amp; Proofs</a>
+          <button type="button" id="open-orders-btn" class="block text-navy/70 hover:text-coral transition-colors font-medium">Recent Orders</button>
+          <p class="text-xs text-navy/55 pt-1">hello@bookvault.pk &middot; Karachi, Pakistan</p>
+        </div>
+      </div>
+      <div class="pt-6 text-xs text-navy/60 flex flex-col sm:flex-row justify-between gap-2">
+        <p>&copy; 2026 BookVault. All rights reserved.</p>
+        <p>Printed with archival inks &amp; love.</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ===================== 10. SLIDE-OUT CART DRAWER ===================== -->
+  <dialog id="cart-drawer" class="store-cart bg-white" aria-labelledby="cart-heading">
+    <div class="px-6 py-5 border-b border-borderWarm flex items-center justify-between">
+      <h2 id="cart-heading" class="font-serif text-2xl font-bold text-navy">Your cart (<span id="cart-count-title">0</span>)</h2>
+      <button id="close-cart-btn" type="button" class="store-icon-btn" aria-label="Close cart" autofocus><svg class="store-icon" aria-hidden="true"><use href="#icon-close"/></svg></button>
+    </div>
+    <div id="cart-items" class="flex-1 overflow-y-auto p-6 space-y-4"></div>
+    <div class="p-6 border-t border-borderWarm bg-cream space-y-3">
+      <div class="flex justify-between text-xs text-navy/70">
+        <span>Karachi Flat Shipping</span>
+        <span>PKR 300</span>
+      </div>
+      <div class="flex justify-between text-base font-bold text-navy">
+        <span>Total</span>
+        <span id="cart-total">PKR 0</span>
+      </div>
+      <button id="proceed-checkout-btn" type="button" class="w-full py-3.5 bg-navy hover:bg-sage text-white font-semibold text-sm transition-colors disabled:opacity-40 disabled:cursor-not-allowed">
+        Checkout
+      </button>
+    </div>
+  </dialog>
+
+  <!-- ===================== CHECKOUT / ORDERS MODAL ===================== -->
+  <dialog id="order-dialog" class="store-order" aria-labelledby="order-heading">
+    <div id="modal-content"></div>
+  </dialog>
+
+  <!-- Toast -->
+  <div id="toast" role="status" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-5 py-2.5 rounded-full bg-navy text-cream text-sm font-medium shadow-xl toast-in"></div>
+
+  <script>
+    const STORIES = [
+      { id: 'compass', title: 'The Starlight Compass', age: '8-10', tag: 'Ages 8–10 · Adventure', desc: 'A magical compass guides your child across hidden constellations and clever puzzles.' },
+      { id: 'clouds', title: 'The Cloud Kingdom', age: '2-4', tag: 'Ages 2–4 · Bedtime', desc: 'A gentle bedtime journey floating past sleepy stars and friendly sky creatures.' },
+      { id: 'lantern', title: 'The Lantern of Kindness', age: 'family', tag: 'Family & Gifts · Values', desc: 'Every small act of kindness makes your child’s lantern shine brighter for the whole family.' },
+      { id: 'kite', title: 'The Sky-High Kite Festival', age: 'family', tag: 'Family & Gifts · Bonding', desc: 'Build a rainbow kite with family and race the evening breeze together.' },
+      { id: 'treehouse', title: 'Secret of the Banyan Treehouse', age: '5-7', tag: 'Ages 5–7 · Curiosity', desc: 'Uncover friendly forest mysteries and protect nature’s hidden treasure.' },
+      { id: 'inventor', title: 'The Time-Traveling Inventor', age: '8-10', tag: 'Ages 8–10 · STEM', desc: 'Design clever gadgets and solve creative challenges across past and future worlds.' }
+    ];
+
+    const EDITIONS = {
+      mini: { name: 'Mini Edition (12–16 Pages)', short: 'Mini', price: 1450 },
+      standard: { name: 'Standard Edition (20–24 Pages)', short: 'Standard', price: 1999 },
+      collector: { name: "Collector's Gift Box (40+ Pages)", short: 'Gift Box', price: 5499 }
+    };
+
+    const SHIPPING = 300;
+    let cart = JSON.parse(localStorage.getItem('bv_cart') || '[]');
+    let storyFilter = 'all';
+    let storyQuery = '';
+    const storyGrid = document.getElementById('story-grid');
+    const storyFilters = document.querySelectorAll('#filter-chips button');
+    const searchDialog = document.getElementById('store-search');
+    const searchInput = document.getElementById('store-search-input');
+    const cartDrawer = document.getElementById('cart-drawer');
+    const cartTrigger = document.getElementById('open-cart-btn');
+    const orderDialog = document.getElementById('order-dialog');
+    const menuButton = document.getElementById('mobile-menu-btn');
+    const mobileNav = document.getElementById('mobile-nav');
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.remove('hidden');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => toast.classList.add('hidden'), 2600);
+    }
+
+    // Populate customizer theme dropdown
+    function initThemeDropdown() {
+      const select = document.getElementById('story-theme');
+      select.innerHTML = STORIES.map(s => `<option value="${s.id}">${s.title}</option>`).join('') +
+        `<option value="other">Other (Write Your Own Story / Category)</option>`;
+    }
+
+    function storyArt(storyId) {
+      return storyId === 'other' ? '#icon-sparkle' : `book-art.svg#${storyId}`;
+    }
+
+    function escapeText(value) {
+      const element = document.createElement('span');
+      element.textContent = value;
+      return element.innerHTML;
+    }
+
+    function searchText(value) {
+      return value.toLowerCase().replace(/[–—]/g, '-');
+    }
+
+    function renderStories() {
+      const words = searchText(storyQuery).split(/\s+/).filter(Boolean);
+      const items = STORIES.filter(story => {
+        const searchable = searchText(`${story.title} ${story.tag} ${story.desc}`);
+        return (storyFilter === 'all' || story.age === storyFilter) && words.every(word => searchable.includes(word));
+      });
+      const count = `${items.length} ${items.length === 1 ? 'book' : 'books'}`;
+      document.getElementById('story-results').textContent = storyQuery ? `${count} for “${storyQuery}”` : count;
+      document.getElementById('clear-story-search').hidden = !storyQuery;
+      storyFilters.forEach(button => button.setAttribute('aria-pressed', button.dataset.filter === storyFilter));
+
+      storyGrid.innerHTML = items.length ? items.map(story => `
+        <article class="story-card">
+          <button type="button" class="story-photo" data-story="${story.id}" data-pick-story="${story.id}" aria-label="Personalize ${story.title}">
+            <div class="book-cover" data-story="${story.id}" aria-hidden="true">
+              <span class="book-imprint">BookVault · Storybooks</span>
+              <span class="book-cover-title">${story.title}</span>
+              <svg class="book-illustration"><use href="${storyArt(story.id)}"/></svg>
+              <span class="book-edition">My personalized story</span>
+            </div>
+            <svg class="store-icon" aria-hidden="true"><use href="#icon-arrow"/></svg>
+          </button>
+          <div class="story-details">
+            <span class="story-tag">${story.tag}</span>
+            <h3>${story.title}</h3>
+            <p>${story.desc}</p>
+          </div>
+          <div class="story-buy">
+            <strong>From PKR ${EDITIONS.mini.price.toLocaleString('en-PK')}</strong>
+            <button type="button" class="store-button" data-pick-story="${story.id}" aria-label="Choose options for ${story.title}">Choose options</button>
+          </div>
+        </article>
+      `).join('') : '<div class="story-empty">No stories match your search and filters.<button type="button" data-reset-stories>Show all books</button></div>';
+    }
+
+    function resetStories() {
+      storyQuery = '';
+      storyFilter = 'all';
+      renderStories();
+    }
+
+    function goToCollection() {
+      document.getElementById('collection-title').focus({ preventScroll: true });
+      document.getElementById('stories').scrollIntoView();
+    }
+
+    function pickStory(storyId) {
+      document.getElementById('story-theme').value = storyId;
+      syncPreview();
+      goToCustomizer();
+    }
+
+    function selectEditionAndScroll(edKey) {
+      document.getElementById('edition-select').value = edKey;
+      syncPreview();
+      goToCustomizer();
+    }
+
+    function goToCustomizer() {
+      document.getElementById('customizer-title').focus({ preventScroll: true });
+      document.getElementById('customizer').scrollIntoView();
+    }
+
+    function syncPreview() {
+      const childName = document.getElementById('child-name').value.trim() || 'Your Child';
+      const age = document.getElementById('age-group').value;
+      const storyId = document.getElementById('story-theme').value || 'compass';
+      const isOther = storyId === 'other';
+      const customWrap = document.getElementById('custom-theme-wrap');
+      const customInput = document.getElementById('custom-theme-input');
+      customWrap.classList.toggle('hidden', !isOther);
+
+      const customTitle = customInput.value.trim() || 'Custom Adventure';
+      const story = isOther ? { id: 'other', title: customTitle } : (STORIES.find(s => s.id === storyId) || STORIES[0]);
+      const edKey = document.getElementById('edition-select').value;
+      const ed = EDITIONS[edKey] || EDITIONS.standard;
+      const family = document.getElementById('family-cast').value.trim() || 'Family';
+      const ded = document.getElementById('dedication').value.trim() || 'Made with love.';
+
+      document.getElementById('preview-cover').dataset.story = story.id;
+      document.getElementById('preview-art').setAttribute('href', storyArt(story.id));
+      document.getElementById('preview-meta').textContent = `${age} · ${ed.short}`;
+      document.getElementById('preview-title').textContent = `${childName} & ${story.title}`;
+      document.getElementById('preview-family').textContent = `Featuring: ${family}`;
+      document.getElementById('preview-dedication').textContent = `“${ded}”`;
+      document.getElementById('preview-price').textContent = `PKR ${ed.price.toLocaleString()}`;
+      document.getElementById('builder-price-pill').textContent = `PKR ${ed.price.toLocaleString()}`;
+    }
+
+    // Cart functions
+    function saveCart() {
+      localStorage.setItem('bv_cart', JSON.stringify(cart));
+      renderCart();
+    }
+
+    function renderCart() {
+      document.getElementById('cart-badge').textContent = cart.length;
+      document.getElementById('cart-count-title').textContent = cart.length;
+      cartTrigger.setAttribute('aria-label', `Open cart, ${cart.length} ${cart.length === 1 ? 'item' : 'items'}`);
+      const container = document.getElementById('cart-items');
+      const checkoutBtn = document.getElementById('proceed-checkout-btn');
+
+      if (!cart.length) {
+        container.innerHTML = `<div class="drawer-empty"><svg class="store-icon" aria-hidden="true"><use href="#icon-bag"/></svg><strong>Your cart is empty</strong><p>Pick a story and make it theirs.</p><a href="#stories" class="store-button" data-continue-shopping>Continue shopping</a></div>`;
+        document.getElementById('cart-total').textContent = 'PKR 0';
+        checkoutBtn.disabled = true;
+        return;
+      }
+
+      checkoutBtn.disabled = false;
+      container.innerHTML = cart.map(item => {
+        const storyId = STORIES.find(story => item.title.endsWith(` & ${story.title}`))?.id || 'other';
+        return `<div class="flex gap-3 pb-4 border-b border-borderWarm">
+          <div class="book-cover cart-cover" data-story="${storyId}"><svg class="book-illustration" aria-hidden="true"><use href="${storyArt(storyId)}"/></svg></div>
+          <div class="flex-1 min-w-0">
+            <h3 class="font-bold text-sm text-navy break-words">${escapeText(item.title)}</h3>
+            <p class="text-[11px] text-navy/65">${escapeText(item.edition)} · ${escapeText(item.age)}</p>
+            <div class="flex items-center justify-between mt-1.5 gap-2">
+              <span class="text-xs font-bold text-coral">PKR ${item.price.toLocaleString()}</span>
+              <button type="button" onclick="removeFromCart(${Number(item.id)})" class="text-xs font-semibold text-navy underline underline-offset-2 hover:text-coral">Remove</button>
+            </div>
+          </div>
+        </div>`;
+      }).join('');
+
+      const subtotal = cart.reduce((sum, i) => sum + i.price, 0);
+      document.getElementById('cart-total').textContent = `PKR ${(subtotal + SHIPPING).toLocaleString()}`;
+    }
+
+    function removeFromCart(id) {
+      cart = cart.filter(i => i.id !== id);
+      saveCart();
+      document.getElementById('close-cart-btn').focus();
+    }
+
+    function openCart() {
+      cartDrawer.showModal();
+      cartTrigger.setAttribute('aria-expanded', 'true');
+    }
+
+    function closeCart() {
+      cartDrawer.close();
+      cartTrigger.setAttribute('aria-expanded', 'false');
+    }
+
+    // Checkout & Orders modal
+    function openCheckout() {
+      closeCart();
+      const subtotal = cart.reduce((sum, i) => sum + i.price, 0);
+      document.getElementById('modal-content').innerHTML = `
+        <div class="flex items-center justify-between mb-5">
+          <h2 id="order-heading" class="font-serif text-2xl font-bold text-navy">Karachi checkout</h2>
+          <button type="button" onclick="closeModal()" class="store-icon-btn" aria-label="Close checkout" autofocus><svg class="store-icon" aria-hidden="true"><use href="#icon-close"/></svg></button>
+        </div>
+        <p class="mb-4 text-sm text-navy/75">This checkout saves a local order record. It doesn’t send an order or take payment.</p>
+        <form onsubmit="submitOrder(event)" class="space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div>
+              <label for="order-name" class="block text-xs font-bold uppercase text-navy/70 mb-1">Parent Name *</label>
+              <input id="order-name" name="parentName" required placeholder="Ayesha Siddiqui" class="w-full px-3.5 py-2.5 rounded-xl bg-cream border border-borderWarm text-sm" />
+            </div>
+            <div>
+              <label for="order-email" class="block text-xs font-bold uppercase text-navy/70 mb-1">Email *</label>
+              <input id="order-email" name="email" type="email" required placeholder="parent@example.com" class="w-full px-3.5 py-2.5 rounded-xl bg-cream border border-borderWarm text-sm" />
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div>
+              <label for="order-phone" class="block text-xs font-bold uppercase text-navy/70 mb-1">Phone Number *</label>
+              <input id="order-phone" name="phone" type="tel" required placeholder="03XX-XXXXXXX" class="w-full px-3.5 py-2.5 rounded-xl bg-cream border border-borderWarm text-sm" />
+            </div>
+            <div>
+              <label for="order-area" class="block text-xs font-bold uppercase text-navy/70 mb-1">Area in Karachi</label>
+              <select id="order-area" name="area" class="w-full px-3.5 py-2.5 rounded-xl bg-cream border border-borderWarm text-sm">
+                <option>DHA (Phases 1–8)</option>
+                <option>Clifton</option>
+                <option>PECHS / Bahadurabad</option>
+                <option>Gulshan-e-Iqbal / Johar</option>
+                <option>North Nazimabad</option>
+                <option>Liaquatabad / Other</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <label for="order-address" class="block text-xs font-bold uppercase text-navy/70 mb-1">Full Street Address *</label>
+            <input id="order-address" name="address" required placeholder="House #, Street, Block" class="w-full px-3.5 py-2.5 rounded-xl bg-cream border border-borderWarm text-sm" />
+          </div>
+          <div>
+            <label for="order-payment" class="block text-xs font-bold uppercase text-navy/70 mb-1">Payment Method</label>
+            <select id="order-payment" name="payment" class="w-full px-3.5 py-2.5 rounded-xl bg-cream border border-borderWarm text-sm">
+              <option value="Cash on Delivery">Cash on Delivery (COD)</option>
+              <option value="Bank Transfer / JazzCash / Easypaisa">Bank Transfer / JazzCash / Easypaisa</option>
+            </select>
+          </div>
+          <div class="p-3.5 rounded-xl bg-creamSoft text-xs sm:text-sm flex justify-between font-semibold text-navy">
+            <span>${cart.length} Book(s) + PKR ${SHIPPING} Shipping</span>
+            <span>Total: PKR ${(subtotal + SHIPPING).toLocaleString()}</span>
+          </div>
+          <button type="submit" class="w-full py-3.5 rounded-full bg-coral hover:bg-coralDark text-white font-semibold text-sm transition-colors shadow-md">
+            Save order
+          </button>
+        </form>
+      `;
+      orderDialog.showModal();
+    }
+
+    function submitOrder(e) {
+      e.preventDefault();
+      const data = Object.fromEntries(new FormData(e.target).entries());
+      const subtotal = cart.reduce((sum, i) => sum + i.price, 0);
+      const order = {
+        id: 'BV-' + Math.floor(1000 + Math.random() * 9000),
+        date: new Date().toLocaleDateString(),
+        total: subtotal + SHIPPING,
+        items: [...cart],
+        ...data
+      };
+      const orders = JSON.parse(localStorage.getItem('bv_orders') || '[]');
+      orders.unshift(order);
+      localStorage.setItem('bv_orders', JSON.stringify(orders));
+      cart = [];
+      saveCart();
+
+      document.getElementById('modal-content').innerHTML = `
+        <div class="text-center space-y-4">
+          <div class="w-14 h-14 mx-auto rounded-full bg-sageLight text-sage flex items-center justify-center text-2xl font-bold">✓</div>
+          <h2 id="order-heading" tabindex="-1" class="font-serif text-2xl font-bold text-navy">Order saved</h2>
+          <p class="text-sm text-navy/75">
+            <strong class="text-coral">#${escapeText(order.id)}</strong> is saved in this browser for <strong>${escapeText(order.parentName)}</strong>.
+          </p>
+          <div class="p-4 rounded-2xl bg-cream text-left text-xs text-navy/80 space-y-1">
+            <div><strong>Delivery:</strong> ${escapeText(order.area)}, ${escapeText(order.address)}</div>
+            <div><strong>Payment:</strong> ${escapeText(order.payment)}</div>
+            <div><strong>Total:</strong> PKR ${order.total.toLocaleString()}</div>
+          </div>
+          <button type="button" onclick="closeModal()" class="w-full py-3 rounded-full bg-navy text-cream font-semibold text-sm hover:bg-coral transition-colors">
+            Done
+          </button>
+        </div>
+      `;
+      orderDialog.scrollTop = 0;
+      document.getElementById('order-heading').focus({ preventScroll: true });
+    }
+
+    function openOrdersModal() {
+      const orders = JSON.parse(localStorage.getItem('bv_orders') || '[]');
+      document.getElementById('modal-content').innerHTML = `
+        <div class="flex items-center justify-between mb-4">
+          <h2 id="order-heading" class="font-serif text-2xl font-bold text-navy">Recent orders</h2>
+          <button type="button" onclick="closeModal()" class="store-icon-btn" aria-label="Close recent orders" autofocus><svg class="store-icon" aria-hidden="true"><use href="#icon-close"/></svg></button>
+        </div>
+        ${orders.length ? `<div class="space-y-3">${orders.map(o => `
+          <div class="p-3.5 rounded-2xl bg-cream border border-borderWarm flex items-center justify-between text-sm">
+            <div>
+              <strong class="text-navy">#${escapeText(o.id)}</strong> · ${escapeText(o.parentName)}
+              <p class="text-[11px] text-navy/60">${escapeText(o.date)} · ${escapeText(o.area)} · ${escapeText(o.payment)}</p>
+            </div>
+            <strong class="text-coral">PKR ${o.total.toLocaleString()}</strong>
+          </div>
+        `).join('')}</div>` : '<p class="text-sm text-navy/65 py-6 text-center">No orders placed in this browser yet.</p>'}
+      `;
+      orderDialog.showModal();
+    }
+
+    function closeModal() {
+      orderDialog.close();
+    }
+
+    function toggleMobileMenu(open) {
+      mobileNav.hidden = !open;
+      menuButton.setAttribute('aria-expanded', open);
+      menuButton.querySelector('use').setAttribute('href', open ? '#icon-close' : '#icon-menu');
+    }
+
+    menuButton.addEventListener('click', () => toggleMobileMenu(mobileNav.hidden));
+    mobileNav.addEventListener('click', event => {
+      if (event.target.closest('a')) toggleMobileMenu(false);
+    });
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && !mobileNav.hidden) {
+        toggleMobileMenu(false);
+        menuButton.focus();
+      }
+    });
+    window.matchMedia('(max-width: 760px)').addEventListener('change', event => {
+      if (!event.matches) toggleMobileMenu(false);
+    });
+
+    document.getElementById('open-search-btn').addEventListener('click', () => {
+      toggleMobileMenu(false);
+      searchInput.value = storyQuery;
+      searchDialog.showModal();
+      searchInput.focus();
+    });
+    document.getElementById('close-search-btn').addEventListener('click', () => searchDialog.close());
+    document.getElementById('store-search-form').addEventListener('submit', event => {
+      event.preventDefault();
+      storyFilter = 'all';
+      storyQuery = searchInput.value.trim();
+      renderStories();
+      searchDialog.close();
+      goToCollection();
+    });
+    document.getElementById('clear-story-search').addEventListener('click', () => {
+      storyQuery = '';
+      renderStories();
+      goToCollection();
+    });
+    document.querySelectorAll('[data-show-all]').forEach(link => link.addEventListener('click', resetStories));
+    storyFilters.forEach(button => button.addEventListener('click', () => {
+      storyFilter = button.dataset.filter;
+      renderStories();
+    }));
+    storyGrid.addEventListener('click', event => {
+      const option = event.target.closest('[data-pick-story]');
+      if (option) pickStory(option.dataset.pickStory);
+      if (event.target.closest('[data-reset-stories]')) {
+        resetStories();
+        goToCollection();
+      }
+    });
+
+    [searchDialog, cartDrawer, orderDialog].forEach(dialog => dialog.addEventListener('click', event => {
+      if (event.target !== dialog) return;
+      const bounds = dialog.getBoundingClientRect();
+      if (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom) dialog.close();
+    }));
+
+    cartTrigger.addEventListener('click', openCart);
+    cartDrawer.addEventListener('close', () => cartTrigger.setAttribute('aria-expanded', 'false'));
+    cartDrawer.addEventListener('click', event => {
+      if (!event.target.closest('[data-continue-shopping]')) return;
+      event.preventDefault();
+      closeCart();
+      resetStories();
+      goToCollection();
+    });
+    document.getElementById('close-cart-btn').addEventListener('click', closeCart);
+    document.getElementById('proceed-checkout-btn').addEventListener('click', openCheckout);
+    document.getElementById('open-orders-btn').addEventListener('click', openOrdersModal);
+    ['child-name', 'age-group', 'story-theme', 'custom-theme-input', 'edition-select', 'family-cast', 'dedication'].forEach(id => {
+      document.getElementById(id).addEventListener('input', syncPreview);
+      document.getElementById(id).addEventListener('change', syncPreview);
+    });
+
+    document.getElementById('builder-form').addEventListener('submit', e => {
+      e.preventDefault();
+      const childName = document.getElementById('child-name').value.trim();
+      const age = document.getElementById('age-group').value;
+      const storyId = document.getElementById('story-theme').value;
+      const isOther = storyId === 'other';
+      const customTitle = document.getElementById('custom-theme-input').value.trim() || 'Custom Adventure';
+      const story = isOther ? { title: customTitle } : (STORIES.find(s => s.id === storyId) || STORIES[0]);
+      const edKey = document.getElementById('edition-select').value;
+      const ed = EDITIONS[edKey] || EDITIONS.standard;
+
+      cart.push({
+        id: Date.now(),
+        title: `${childName} & ${story.title}`,
+        edition: ed.name,
+        age,
+        price: ed.price
+      });
+      saveCart();
+      showToast('Added your personalized book to cart!');
+      openCart();
+    });
+
+    document.querySelectorAll('.faq-toggle').forEach(btn => {
+      btn.addEventListener('click', () => {
+        btn.closest('.faq-item').classList.toggle('open');
+      });
+    });
+
+    // Initialize
+    initThemeDropdown();
+    renderStories();
+    syncPreview();
+    renderCart();
+  </script>
+</body>
+</html>
